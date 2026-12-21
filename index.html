@@ -4,28 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Fotos de nuestra boda</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <title>Neidy &amp; Yaly · Fotos de nuestra boda</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
-  <main>
-    <section id="bienvenida" class="arco">
+  <div id="cine">
+    <div class="foto"></div>
+    <div id="hojas" aria-hidden="true"></div>
+    <p class="escena e1">Hay momentos que duran un instante…</p>
+    <p class="escena e2">…y recuerdos que duran para siempre.</p>
+    <svg class="escena anillos" viewBox="0 0 200 120" aria-hidden="true">
+      <circle cx="78" cy="60" r="42" pathLength="1"/><circle cx="122" cy="60" r="42" pathLength="1"/>
+    </svg>
+    <p class="saltar">Toca para saltar</p>
+    <div class="final"><p class="n">Neidy<br>&amp;<br>Yaly</p><p>26 · 12 · 2026</p></div>
+  </div>
+
+  <main inert>
+    <section id="bienvenida">
+      <div class="retrato"><img src="foto1.webp?v=6" alt="Neidy y Yaly"><img class="flor a" src="flores/rosas-helechos.webp?v=6" alt=""><img class="flor b" src="flores/rosas-blancas.webp?v=6" alt=""></div>
+      <p class="lema">Bienvenidos a nuestra boda</p>
       <h1 id="novios"></h1>
       <p id="fecha"></p>
       <p id="mensaje"></p>
-      <button id="entrar" class="boton">Compartir mis fotos</button>
+      <button id="entrar" class="boton">Subir mis fotos de hoy</button>
+      <img class="cascada" src="flores/ramo-cascada.webp?v=6" alt="">
     </section>
 
     <section id="subida" hidden>
+      <div class="ramo"><img class="flor c" src="flores/rosas-esmeralda.webp?v=6" alt=""><img class="flor d" src="flores/rosas-blancas.webp?v=6" alt=""></div>
       <h2>Sus fotos, nuestro recuerdo</h2>
       <ol>
-        <li>Toca el botón y elige una o varias fotos.</li>
+        <li>Toma una foto o elige varias de tu galería.</li>
         <li>Deja esta pantalla abierta hasta ver el “gracias”.</li>
         <li>Solo los novios podrán verlas.</li>
       </ol>
       <label class="boton">
-        Elegir fotos
+        Tomar una foto
+        <input id="camara" type="file" accept="image/*" capture="environment">
+      </label>
+      <label class="boton secundario">
+        Elegir de mi galería
         <input id="archivos" type="file" accept="image/*" multiple>
       </label>
       <progress id="barra" max="1" value="0" hidden></progress>
@@ -34,7 +54,42 @@
       <p class="nota">Si no se abre tu galería, abre esta página en Chrome o Safari.</p>
     </section>
   </main>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+
+  <script src="config.js?v=7"></script>
+  <script>CONFIG.novios = "Neidy & Yaly"; CONFIG.fecha = "Sábado, 26 de diciembre de 2026";</script>
+  <script src="app.js?v=7"></script>
+  <script>
+    // Nombres en tres líneas, como en la invitación, y sello con iniciales
+    const [a, b] = CONFIG.novios.split("&").map(t => t.trim());
+    if (b) {
+      const titulo = document.getElementById("novios");
+      titulo.textContent = "";
+      [a, "&", b].forEach(t => {
+        const s = document.createElement("span");
+        s.textContent = t;
+        titulo.append(s);
+      });
+    }
+
+    const cine = document.getElementById("cine");
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement("b");
+      p.style.cssText = `left:${Math.random() * 100}%;animation-delay:-${Math.random() * 12}s;animation-duration:${8 + Math.random() * 8}s`;
+      document.getElementById("hojas").append(p);
+    }
+    let terminado = false;
+    function terminar() {
+      if (terminado) return;
+      terminado = true;
+      cine.classList.add("fuera");
+      document.body.classList.add("dentro");
+      setTimeout(() => {
+        cine.remove();
+        document.querySelector("main").inert = false;
+      }, 1500);
+    }
+    cine.onclick = terminar; // tocar la pantalla avanza
+    setTimeout(terminar, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 12500);
+  </script>
 </body>
 </html>

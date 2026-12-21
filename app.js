@@ -11,7 +11,8 @@ $("entrar").onclick = () => {
   $("subida").hidden = false;
 };
 
-$("archivos").onchange = e => {
+const entradas = [$("camara"), $("archivos")];
+const alElegir = e => {
   const nuevas = [...e.target.files].map(file => ({
     file,
     // ID fijo por foto: si se reintenta, el servidor no la duplica
@@ -20,6 +21,7 @@ $("archivos").onchange = e => {
   e.target.value = "";
   subir(pendientes.concat(nuevas));
 };
+entradas.forEach(i => i.onchange = alElegir);
 $("reintentar").onclick = () => subir(pendientes);
 window.addEventListener("beforeunload", e => { if (subiendo) e.preventDefault(); });
 
@@ -68,9 +70,7 @@ async function enviar({ file, id }) {
 async function subir(lista) {
   if (subiendo || !lista.length) return;
   subiendo = true;
-  const boton = $("archivos").parentElement;
-  boton.classList.add("ocupado");
-  $("archivos").disabled = true;
+  entradas.forEach(i => { i.disabled = true; i.parentElement.classList.add("ocupado"); });
   $("reintentar").hidden = true;
   $("barra").hidden = false;
   pendientes = [];
@@ -90,11 +90,10 @@ async function subir(lista) {
   }
 
   subiendo = false;
-  boton.classList.remove("ocupado");
-  $("archivos").disabled = false;
+  entradas.forEach(i => { i.disabled = false; i.parentElement.classList.remove("ocupado"); });
   $("barra").hidden = true;
   $("reintentar").hidden = !pendientes.length;
   $("estado").textContent = bien === lista.length
-    ? "¡Gracias por compartir este recuerdo!"
+    ? "¡Gracias por compartir este recuerdo!\nPuedes subir más cuando quieras."
     : `Se subieron ${bien} de ${lista.length}.\n${motivo}`;
 }

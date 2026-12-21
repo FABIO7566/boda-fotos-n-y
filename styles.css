@@ -1,42 +1,107 @@
-/* 🎨 COLORES DE LA BODA */
+/* Colores de la invitación */
 :root {
-  --fondo: #eef1ec;
-  --papel: #ffffff;
-  --tinta: #23332b;
-  --acento: #6e2b42;
-  --detalle: #a98a4f;
+  --noche: #09180f;
+  --verde: #102a1f;
+  --crema: #f2ecdd;
+  --oro: #c9a04a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh;
-  display: grid; place-items: center; padding: 20px;
-  background: var(--fondo); color: var(--tinta);
-  font: 1.05rem/1.55 system-ui, sans-serif; text-align: center;
+  display: grid; place-items: center; padding: 24px; overflow-x: hidden;
+  background: var(--noche); color: var(--crema);
+  font: 300 1.05rem/1.6 Jost, system-ui, sans-serif; text-align: center;
 }
-main { width: 100%; max-width: 420px; }
-h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; line-height: 1.1; }
-h1 { font-size: clamp(2.8rem, 13vw, 4rem); margin: 0 0 16px; color: var(--acento); overflow-wrap: anywhere; }
-h2 { font-size: 2.2rem; }
-/* Arco de ceremonia con doble filete */
-.arco {
-  background: var(--papel); padding: 90px 28px 40px;
-  border: 1px solid var(--detalle); border-radius: 999px 999px 8px 8px;
-  outline: 1px solid var(--detalle); outline-offset: 7px;
-}
-#fecha { border-block: 1px solid var(--detalle); padding: 8px 0; }
-ol { text-align: left; padding-left: 1.3em; margin-bottom: 28px; }
+main { width: 100%; max-width: 420px; position: relative; opacity: 0; transform: scale(.88); transition: 1.6s .6s ease; }
+.dentro main { opacity: 1; transform: none; }
+h1, h2, .lema { font-family: "Cormorant Garamond", Georgia, serif; }
+.lema { font-style: italic; font-size: 1.3rem; color: var(--oro); margin: 0; }
+h1 { font-size: clamp(3.4rem, 18vw, 5rem); font-weight: 500; line-height: 1; margin: 12px 0 24px; overflow-wrap: anywhere; }
+h1 span { display: block; }
+h1 span:nth-child(2) { font-size: .55em; font-style: italic; color: var(--oro); }
+h2 { font-size: 2.2rem; font-weight: 500; line-height: 1.15; }
+#fecha { border-block: 1px solid var(--oro); padding: 8px 0; letter-spacing: .04em; }
+ol { text-align: left; padding-left: 1.3em; }
 li { margin-bottom: 8px; }
+li::marker { color: var(--oro); }
 .boton {
-  display: block; width: 100%; margin-top: 20px; padding: 16px;
-  border: 2px solid var(--acento); border-radius: 8px;
-  background: var(--acento); color: #fff;
-  font: 600 1.1rem system-ui, sans-serif; cursor: pointer;
+  display: block; width: 100%; margin-top: 22px; padding: 16px;
+  border: 1px solid var(--oro); border-radius: 50px;
+  background: var(--oro); color: var(--noche);
+  font: 500 1.15rem Jost, system-ui, sans-serif; cursor: pointer;
 }
-.secundario { background: transparent; color: var(--acento); }
-.boton:focus-visible, .boton:focus-within { outline: 3px solid var(--detalle); outline-offset: 3px; }
+.secundario { background: transparent; color: var(--crema); }
+.boton:focus-within, button:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
 .boton.ocupado { opacity: .5; pointer-events: none; }
 input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
-progress { width: 100%; margin-top: 24px; accent-color: var(--acento); }
-#estado { font-weight: 600; white-space: pre-line; }
+progress { width: 100%; margin-top: 24px; accent-color: var(--oro); }
+#estado { font-weight: 500; white-space: pre-line; }
 .nota { font-size: .85rem; opacity: .75; }
+
+/* Intro cinematográfico */
+#cine { position: fixed; inset: 0; z-index: 10; overflow: hidden; display: grid; place-items: center; padding: 10vh 24px;
+  background: radial-gradient(circle, #1b4030, var(--noche) 70%, #000);
+  border-block: 7vh solid #000; transition: opacity 1.5s; }
+#cine.fuera { opacity: 0; pointer-events: none; }
+/* Foto opcional de los novios: sube foto.jpg junto a index.html */
+.foto { position: absolute; inset: 0; background: url("foto1.webp?v=6") center / cover; opacity: .35; animation: zoom 14s ease-out forwards; }
+.escena, .final { grid-area: 1 / 1; position: relative; opacity: 0; }
+.escena { font: italic 500 2rem/1.35 "Cormorant Garamond", Georgia, serif; animation: escena 3s both; }
+.e1 { animation-delay: .5s; }
+.e2 { animation-delay: 3.5s; }
+.anillos { width: min(80vw, 340px); fill: none; stroke: var(--oro); stroke-width: 3; filter: drop-shadow(0 0 8px var(--oro)); animation-delay: 6.5s; }
+.anillos circle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazo 2s 6.7s ease-in-out forwards; }
+.final { letter-spacing: .15em; animation: revelar 2.5s 9.3s both; }
+.final .n { margin: 0; letter-spacing: 0; font: 500 clamp(3rem, 15vw, 5rem)/1.1 "Cormorant Garamond", Georgia, serif;
+  background: linear-gradient(100deg, var(--oro) 35%, #fff6d5 50%, var(--oro) 65%) 100% / 300%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: brillo 3s 9.8s forwards; }
+#hojas { position: absolute; inset: 0; pointer-events: none; }
+#hojas b { position: absolute; top: 100%; width: 4px; height: 4px; border-radius: 50%; background: #f3d98f; box-shadow: 0 0 9px 2px var(--oro); animation: subir linear infinite; }
+@keyframes subir { to { transform: translate(30px, -110vh); opacity: 0; } }
+@keyframes zoom { from { transform: scale(1); } to { transform: scale(1.18); } }
+@keyframes escena { 0% { opacity: 0; transform: scale(.94); filter: blur(8px); } 25%, 75% { opacity: 1; filter: blur(0); } 100% { opacity: 0; transform: scale(1.06); filter: blur(8px); } }
+@keyframes trazo { to { stroke-dashoffset: 0; } }
+@keyframes revelar { from { opacity: 0; transform: scale(1.3); filter: blur(14px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes brillo { to { background-position: 0; } }
+@media (prefers-reduced-motion: reduce) { #cine { display: none; } main { transition: none; } }
+
+/* Ajustes para celular */
+#cine { height: 100vh; height: 100dvh; padding: 5vh 24px; border-block-width: 4vh; }
+.final .n { font-size: clamp(4rem, 23vw, 6.5rem); line-height: .95; margin-bottom: 24px; }
+.escena { max-width: 340px; }
+.final .n { line-height: 1.05; padding-bottom: .2em; margin-bottom: 8px; }
+
+/* Pantallas con las flores de la invitación */
+body { padding: 0; display: block; background: var(--verde); overflow-x: hidden; }
+main { margin: 0 auto; max-width: 440px; padding-bottom: 40px; }
+.flor { position: absolute; pointer-events: none; filter: drop-shadow(0 8px 10px #0007); }
+.retrato { position: relative; height: 58vh; height: 58svh; min-height: 340px; margin-bottom: 44px; }
+.retrato > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
+.a { width: 46%; left: -14%; bottom: -40px; }
+.b { width: 44%; right: -12%; bottom: -36px; }
+#bienvenida > :not(.retrato) { margin-inline: 28px; }
+#bienvenida .boton { width: calc(100% - 56px); }
+.ramo { position: relative; height: 170px; }
+.c { width: 55%; left: -12%; top: -30px; }
+.d { width: 52%; right: -12%; top: -40px; }
+#subida { padding-bottom: 20px; }
+#subida h2 { margin: 0 28px 20px; color: var(--oro); font-size: 2.6rem; font-style: italic; }
+#subida ol { margin: 0 24px; padding: 20px 20px 14px 40px; background: var(--crema); color: var(--verde); border-radius: 18px; font-weight: 400; }
+#subida .boton, #estado, .nota { margin-inline: 28px; }
+#subida .boton { width: calc(100% - 56px); }
+#subida progress { width: calc(100% - 56px); }
+.retrato { height: 44vh; height: 44svh; min-height: 260px; }
+#bienvenida h1 { font-size: 3.2rem; margin: 4px 0 12px; }
+#mensaje { margin-block: 12px; }
+#bienvenida .boton { margin-top: 8px; }
+.retrato > img:first-child { object-position: center 38%; }
+.cascada { display: block; width: 52%; margin: 28px auto 0 !important; filter: drop-shadow(0 10px 14px #0008); }
+/* Tamaño de los ramos */
+.a { width: 40%; left: -10%; }
+.b { width: 38%; right: -9%; }
+.ramo { height: 195px; }
+.c { width: 48%; left: -9%; top: -20px; }
+.d { width: 44%; right: -9%; top: -24px; }
+.saltar { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font-size: .85rem; opacity: .7; }
+#subida .boton + .boton { margin-top: 12px; }
