@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Fotos de nuestra boda</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section id="bienvenida" class="arco">
+      <h1 id="novios"></h1>
+      <p id="fecha"></p>
+      <p id="mensaje"></p>
+      <button id="entrar" class="boton">Compartir mis fotos</button>
+    </section>
+
+    <section id="subida" hidden>
+      <h2>Sus fotos, nuestro recuerdo</h2>
+      <ol>
+        <li>Toca el botón y elige una o varias fotos.</li>
+        <li>Deja esta pantalla abierta hasta ver el “gracias”.</li>
+        <li>Solo los novios podrán verlas.</li>
+      </ol>
+      <label class="boton">
+        Elegir fotos
+        <input id="archivos" type="file" accept="image/*" multiple>
+      </label>
+      <progress id="barra" max="1" value="0" hidden></progress>
+      <p id="estado" role="status" aria-live="polite"></p>
+      <button id="reintentar" class="boton secundario" hidden>Reintentar las que faltan</button>
+      <p class="nota">Si no se abre tu galería, abre esta página en Chrome o Safari.</p>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

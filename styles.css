@@ -1,0 +1,42 @@
+/* 🎨 COLORES DE LA BODA */
+:root {
+  --fondo: #eef1ec;
+  --papel: #ffffff;
+  --tinta: #23332b;
+  --acento: #6e2b42;
+  --detalle: #a98a4f;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  display: grid; place-items: center; padding: 20px;
+  background: var(--fondo); color: var(--tinta);
+  font: 1.05rem/1.55 system-ui, sans-serif; text-align: center;
+}
+main { width: 100%; max-width: 420px; }
+h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; line-height: 1.1; }
+h1 { font-size: clamp(2.8rem, 13vw, 4rem); margin: 0 0 16px; color: var(--acento); overflow-wrap: anywhere; }
+h2 { font-size: 2.2rem; }
+/* Arco de ceremonia con doble filete */
+.arco {
+  background: var(--papel); padding: 90px 28px 40px;
+  border: 1px solid var(--detalle); border-radius: 999px 999px 8px 8px;
+  outline: 1px solid var(--detalle); outline-offset: 7px;
+}
+#fecha { border-block: 1px solid var(--detalle); padding: 8px 0; }
+ol { text-align: left; padding-left: 1.3em; margin-bottom: 28px; }
+li { margin-bottom: 8px; }
+.boton {
+  display: block; width: 100%; margin-top: 20px; padding: 16px;
+  border: 2px solid var(--acento); border-radius: 8px;
+  background: var(--acento); color: #fff;
+  font: 600 1.1rem system-ui, sans-serif; cursor: pointer;
+}
+.secundario { background: transparent; color: var(--acento); }
+.boton:focus-visible, .boton:focus-within { outline: 3px solid var(--detalle); outline-offset: 3px; }
+.boton.ocupado { opacity: .5; pointer-events: none; }
+input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+progress { width: 100%; margin-top: 24px; accent-color: var(--acento); }
+#estado { font-weight: 600; white-space: pre-line; }
+.nota { font-size: .85rem; opacity: .75; }
