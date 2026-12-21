@@ -72,36 +72,48 @@ progress { width: 100%; margin-top: 24px; accent-color: var(--oro); }
 .escena { max-width: 340px; }
 .final .n { line-height: 1.05; padding-bottom: .2em; margin-bottom: 8px; }
 
-/* Pantallas con las flores de la invitación */
-body { padding: 0; display: block; background: var(--verde); overflow-x: hidden; }
-main { margin: 0 auto; max-width: 440px; padding-bottom: 40px; }
-.flor { position: absolute; pointer-events: none; filter: drop-shadow(0 8px 10px #0007); }
-.retrato { position: relative; height: 58vh; height: 58svh; min-height: 340px; margin-bottom: 44px; }
-.retrato > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
-.a { width: 46%; left: -14%; bottom: -40px; }
-.b { width: 44%; right: -12%; bottom: -36px; }
-#bienvenida > :not(.retrato) { margin-inline: 28px; }
-#bienvenida .boton { width: calc(100% - 56px); }
-.ramo { position: relative; height: 170px; }
-.c { width: 55%; left: -12%; top: -30px; }
-.d { width: 52%; right: -12%; top: -40px; }
-#subida { padding-bottom: 20px; }
-#subida h2 { margin: 0 28px 20px; color: var(--oro); font-size: 2.6rem; font-style: italic; }
-#subida ol { margin: 0 24px; padding: 20px 20px 14px 40px; background: var(--crema); color: var(--verde); border-radius: 18px; font-weight: 400; }
-#subida .boton, #estado, .nota { margin-inline: 28px; }
-#subida .boton { width: calc(100% - 56px); }
-#subida progress { width: calc(100% - 56px); }
-.retrato { height: 44vh; height: 44svh; min-height: 260px; }
-#bienvenida h1 { font-size: 3.2rem; margin: 4px 0 12px; }
-#mensaje { margin-block: 12px; }
-#bienvenida .boton { margin-top: 8px; }
-.retrato > img:first-child { object-position: center 38%; }
-.cascada { display: block; width: 52%; margin: 28px auto 0 !important; filter: drop-shadow(0 10px 14px #0008); }
-/* Tamaño de los ramos */
-.a { width: 40%; left: -10%; }
-.b { width: 38%; right: -9%; }
-.ramo { height: 195px; }
-.c { width: 48%; left: -9%; top: -20px; }
-.d { width: 44%; right: -9%; top: -24px; }
+/* Pantallas con las flores: cada una entra completa en el celular, sin bajar.
+   La foto y los ramos se encogen según el alto; los botones siempre quedan a la vista. */
+body { padding: 0; display: block; min-height: 0; background: var(--verde); }
+main { margin: 0 auto; max-width: 440px; height: 100vh; height: 100dvh; }
+section { height: 100%; display: flex; flex-direction: column; overflow-y: auto; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+section > * { flex-shrink: 0; }
+section > p, section > h1, section > h2, section > ol, section > .boton, section > progress { margin: 0 24px; }
+section > .boton, section > progress { width: calc(100% - 48px); }
+.flor { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 8px #0007); }
+.boton { padding: clamp(10px, 1.8vh, 16px); font-size: 1.1rem; line-height: 1.4; }
+
+/* Portada */
+#bienvenida > .retrato { position: relative; flex: 1 1 0; min-height: 150px; margin-bottom: 8px; }
+.retrato > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: center 38%;
+  -webkit-mask: linear-gradient(#000 75%, transparent); mask: linear-gradient(#000 75%, transparent); }
+.a, .b { bottom: -6px; height: 34%; max-width: 38%; object-fit: contain; }
+.a { left: -4%; object-position: left bottom; }
+.b { right: -4%; object-position: right bottom; }
+.lema { font-size: 1.2rem; line-height: 1.3; }
+#bienvenida h1 { font-size: clamp(2rem, 6.4vh, 3.4rem); line-height: 1; }
+h1 span:nth-child(2) { line-height: .9; }
+#fecha { margin-block: 1.2vh; padding: 5px 0; font-size: .98rem; }
+#mensaje { margin-bottom: 1.4vh; font-size: .98rem; line-height: 1.45; }
+
+/* Subir fotos */
+#subida > .ramo { flex: 1 1 0; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 4px; padding: 8px; }
+.ramo .flor { position: static; flex: 1; min-width: 0; height: 100%; max-height: 210px; object-fit: contain; }
+#subida h2 { color: var(--oro); font-style: italic; font-size: clamp(1.6rem, 4.6vh, 2.4rem); margin-bottom: 1.2vh; }
+#subida ol { padding: 10px 14px 10px 34px; background: var(--crema); color: var(--verde); border-radius: 16px; font-weight: 400; font-size: .95rem; line-height: 1.35; }
+#subida li { margin: 0 0 3px; }
+#subida .boton { margin-top: 1.4vh; }
+#subida .boton + .boton { margin-top: 10px; }
+#subida progress { margin-top: 10px; }
+#estado { line-height: 1.35; font-size: .98rem; }
+#estado:not(:empty) { margin-top: 8px; }
+#subida .nota { margin-top: 8px; font-size: .75rem; line-height: 1.3; }
 .saltar { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font-size: .85rem; opacity: .7; }
-#subida .boton + .boton { margin-top: 12px; }
+
+/* Teléfonos bajitos */
+@media (max-height: 700px) {
+  h1 span { display: inline; }
+  h1 span:nth-child(2) { margin: 0 .25em; }
+  .lema { font-size: 1.05rem; }
+}
+@media (max-height: 600px) { #subida .nota { display: none; } }
