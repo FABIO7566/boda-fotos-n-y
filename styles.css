@@ -124,7 +124,64 @@ h1 span:nth-child(2) { line-height: .9; }
 .caja progress { width: 100%; height: 14px; margin: 0; }
 .caja #estado { font-size: 1.25rem; }
 
-/* Novios animados. Es solo adorno: no recibe toques y se encoge primero.
-   "cover" recorta el margen transparente que trae el GIF arriba y abajo */
-#subida > .baile { flex: 0 1 270px; min-height: 0; width: min(100%, 380px); align-self: center; object-fit: cover; object-position: center 42%; pointer-events: none; }
+/* Personaje con cámara. Es solo adorno: no recibe toques y se encoge primero */
+#subida > .adorno { flex: 0 1 270px; min-height: 0; width: 100%; object-fit: contain; pointer-events: none; }
 #subida { justify-content: safe center; }
+
+/* Apertura: el fotógrafo cruza la pantalla y cada flash deja una foto */
+#cine:not(.rodando) * { animation-play-state: paused !important; }
+.sesion { position: absolute; inset: 0; pointer-events: none; animation: despedida .6s 4s forwards; }
+.polaroid { --w: min(42vw, 23vh, 180px); position: absolute; width: var(--w); margin: 0; padding: 6px 6px 0; background: #fbf8ef; color: var(--verde);
+  box-shadow: 0 12px 28px #000a; opacity: 0; animation: caer .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.polaroid img { display: block; width: 100%; height: var(--w); object-fit: cover; object-position: center 40%; background: var(--verde); }
+.polaroid .cerca { object-position: center 25%; clip-path: inset(16.667%); transform: scale(1.5); }
+.polaroid figcaption { position: relative; padding: 6px 0 8px; background: #fbf8ef; font: italic 600 calc(var(--w) * .095)/1.2 "Cormorant Garamond", Georgia, serif; }
+.polaroid .ramillete { object-fit: contain; padding: 6px; }
+.p1 { top: 4%; left: 6%; --giro: -9deg; animation-delay: .25s; }
+.p2 { top: 13%; right: 6%; --giro: 8deg; animation-delay: .9s; }
+.p3 { top: 34%; left: 24%; --giro: -3deg; animation-delay: 1.8s; }
+.sonrian { position: absolute; left: 0; right: 0; bottom: 10%; margin: 0; color: var(--oro); font: italic 600 2.4rem/1 "Cormorant Garamond", Georgia, serif; opacity: 0; animation: brota .5s 2.4s both; }
+#corredor { position: absolute; left: 50%; bottom: 13%; width: min(100%, 440px); transform: translateX(-50%); }
+.flash { position: absolute; inset: 0; background: #fffbe8; opacity: 0; }
+.sesion .flash { animation: destello .35s .2s, destello2 .35s .85s, destello3 .35s 1.75s; }
+.saltar { z-index: 2; }
+.e1 { animation-delay: 4.5s; animation-duration: 2.5s; }
+.e2 { animation-delay: 6.9s; animation-duration: 2.5s; }
+.anillos { animation-delay: 9.3s; animation-duration: 2.6s; }
+.anillos circle { animation-delay: 9.4s; animation-duration: 1.6s; }
+.final { animation-delay: 11.7s; }
+.final .n { animation-delay: 12.2s; }
+@keyframes caer { from { opacity: 0; transform: scale(1.8) rotate(0deg); } to { opacity: 1; transform: rotate(var(--giro)); } }
+@keyframes brota { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes despedida { to { opacity: 0; transform: scale(1.12); filter: blur(8px); visibility: hidden; } }
+@keyframes destello { 25% { opacity: .65; } }
+@keyframes destello2 { 25% { opacity: .65; } }
+@keyframes destello3 { 25% { opacity: .65; } }
+
+/* La portada no se desliza hacia los lados */
+section { overflow-x: hidden; }
+
+/* Globo de bienvenida al panel de fotos */
+#globo { position: fixed; inset: 0; z-index: 6; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle, #24503c, var(--noche) 75%); transition: opacity .5s; }
+#globo[hidden], #festejo[hidden] { display: none; }
+#globo.fuera { opacity: 0; pointer-events: none; }
+#globo img { width: min(100%, 440px); max-height: 60vh; object-fit: contain; }
+#globo p { margin: 0 24px; color: var(--oro); font: italic 600 2rem/1.2 "Cormorant Garamond", Georgia, serif; }
+
+/* Fiesta al completar el envío */
+#festejo { display: block; width: auto; max-width: 100%; height: min(200px, 28vh); margin: 0 auto; object-fit: contain; }
+.corazon { position: fixed; top: -40px; pointer-events: none; animation: llover linear both; }
+#globo .corazon { top: auto; bottom: -40px; animation-name: flotar; animation-delay: 0s !important; animation-duration: 1.2s !important; }
+@keyframes llover { to { transform: translate(20px, 115vh) rotate(40deg); } }
+@keyframes flotar { to { transform: translate(-20px, -85vh) rotate(-30deg); opacity: 0; } }
+
+/* Cambios suaves al apretar botones y al pasar de una pantalla a otra */
+.boton { -webkit-tap-highlight-color: transparent; transition: transform .25s ease, filter .25s ease, opacity .35s ease; }
+.boton:active { transform: scale(.96); filter: brightness(.88); }
+#globo, #envio { animation: aparecer .45s ease; }
+#subida { animation: aparecer .45s ease; }
+#envio { transition: opacity .35s ease; }
+#envio.fuera { opacity: 0; }
+@keyframes aparecer { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .boton, #envio { transition: none; } #globo, #envio, #subida { animation: none; } }

@@ -6,9 +6,48 @@ const codigo = new URLSearchParams(location.search).get("c") || "";
 let pendientes = [];
 let subiendo = false;
 
+const GLOBO = "globo.gif?v=15", FIESTA = "fiesta.gif?v=15";
+const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Se descargan antes, para que aparezcan al instante
+[GLOBO, FIESTA].forEach(src => new Image().src = src);
+
+// Corazones que flotan o caen; son solo adorno
+function corazones(donde, cuantos) {
+  if (sinMovimiento) return;
+  for (let i = 0; i < cuantos; i++) {
+    const c = document.createElement("span");
+    c.className = "corazon";
+    c.textContent = ["💚", "🤍", "💛", "💖"][i % 4];
+    c.style.cssText = `left:${Math.random() * 94}%;font-size:${14 + Math.random() * 18}px;animation-delay:${Math.random() * 2}s;animation-duration:${2.5 + Math.random() * 2}s`;
+    c.setAttribute("aria-hidden", "true");
+    donde.append(c);
+  }
+}
+
+// Al entrar: el globo se infla hasta formar un corazón y aparece la pantalla de subir
 $("entrar").onclick = () => {
-  $("bienvenida").hidden = true;
-  $("subida").hidden = false;
+  const cambiarPantalla = () => {
+    $("bienvenida").hidden = true;
+    $("subida").hidden = false;
+  };
+  if (sinMovimiento) return cambiarPantalla();
+  const capa = $("globo"), texto = capa.querySelector("p");
+  capa.querySelector("img").src = GLOBO;
+  texto.textContent = "Preparando algo con amor…";
+  capa.hidden = false;
+  setTimeout(cambiarPantalla, 500); // cambia cuando el globo ya cubrió la portada
+  const aviso = setTimeout(() => {
+    texto.textContent = "¡A tomar fotos!";
+    corazones(capa, 24);
+  }, 3400);
+  const cerrar = () => {
+    clearTimeout(aviso);
+    clearTimeout(fin);
+    capa.classList.add("fuera");
+    setTimeout(() => capa.remove(), 500);
+  };
+  const fin = setTimeout(cerrar, 4500);
+  capa.onclick = cerrar; // tocar para saltar
 };
 
 const entradas = [$("camara"), $("archivos")];
@@ -74,12 +113,25 @@ function pintar(p) {
   $("porciento").textContent = `${p}%`;
   $("barra").value = p;
 }
-$("cerrar").onclick = () => { $("envio").hidden = true; };
+function quitarFiesta() {
+  $("festejo").hidden = true;
+  $("envio").querySelectorAll(".corazon").forEach(c => c.remove());
+}
+$("cerrar").onclick = () => {
+  const ventana = $("envio");
+  ventana.classList.add("fuera");
+  setTimeout(() => {
+    quitarFiesta();
+    ventana.hidden = true;
+    ventana.classList.remove("fuera");
+  }, 350);
+};
 
 async function subir(lista) {
   if (subiendo || !lista.length) return;
   subiendo = true;
   entradas.forEach(i => { i.disabled = true; });
+  quitarFiesta();
   $("envio").hidden = false;
   $("reintentar").hidden = $("cerrar").hidden = true;
   pendientes = [];
@@ -116,6 +168,11 @@ async function subir(lista) {
   subiendo = false;
   entradas.forEach(i => { i.disabled = false; });
   const todo = bien === lista.length;
+  if (todo) {
+    $("festejo").src = FIESTA;
+    $("festejo").hidden = false;
+    corazones($("envio"), 36);
+  }
   pintar(Math.round(bien / lista.length * 100)); // al final: lo que de verdad llegó
   $("estado").textContent = todo
     ? "¡Gracias! 💚"

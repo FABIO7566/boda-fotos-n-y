@@ -6,12 +6,20 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Neidy &amp; Yaly · Fotos de nuestra boda</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <div id="cine">
     <div class="foto"></div>
     <div id="hojas" aria-hidden="true"></div>
+    <div class="sesion" aria-hidden="true">
+      <figure class="polaroid p1"><img src="foto1.webp?v=6" alt=""><figcaption>Neidy &amp; Yaly</figcaption></figure>
+      <figure class="polaroid p2"><img class="cerca" src="foto1.webp?v=6" alt=""><figcaption>¡Que vivan los novios!</figcaption></figure>
+      <figure class="polaroid p3"><img class="ramillete" src="flores/ramo-cascada.webp?v=8" alt=""><figcaption>26 · 12 · 2026</figcaption></figure>
+      <p class="sonrian">¡Sonrían!</p>
+      <img id="corredor" alt="">
+      <i class="flash"></i>
+    </div>
     <p class="escena e1">Hay momentos que duran un instante…</p>
     <p class="escena e2">…y recuerdos que duran para siempre.</p>
     <svg class="escena anillos" viewBox="0 0 200 120" aria-hidden="true">
@@ -32,7 +40,7 @@
     </section>
 
     <section id="subida" hidden>
-      <img class="baile" src="novios.gif?v=12" alt="">
+      <img class="adorno" src="camarita.gif?v=15" alt="">
       <h2>Sus fotos, nuestro recuerdo</h2>
       <ol>
         <li>Toma una foto o elige varias de tu galería.</li>
@@ -51,8 +59,14 @@
     </section>
   </main>
 
+  <div id="globo" hidden>
+    <img alt="">
+    <p aria-live="polite"></p>
+  </div>
+
   <div id="envio" hidden role="dialog" aria-modal="true" aria-labelledby="estado">
     <div class="caja">
+      <img id="festejo" alt="" hidden>
       <p id="porciento">0%</p>
       <progress id="barra" max="100" value="0"></progress>
       <p id="estado" role="status" aria-live="polite"></p>
@@ -62,10 +76,11 @@
     </div>
   </div>
 
-  <script src="config.js?v=12"></script>
+  <script src="config.js?v=15"></script>
   <script>CONFIG.novios = "Neidy & Yaly"; CONFIG.fecha = "Sábado, 26 de diciembre de 2026";</script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=16"></script>
   <script>
+    document.addEventListener("touchstart", () => {}, { passive: true });
     // Nombres en tres líneas, como en la invitación, y sello con iniciales
     const [a, b] = CONFIG.novios.split("&").map(t => t.trim());
     if (b) {
@@ -96,7 +111,23 @@
       }, 1500);
     }
     cine.onclick = terminar; // tocar la pantalla avanza
-    setTimeout(terminar, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 12500);
+    // La intro arranca cuando el fotógrafo ya cargó, para que los flashes coincidan
+    const gif = "fotografo.gif?v=15";
+    let rodando = false;
+    function rodar() {
+      if (rodando) return;
+      rodando = true;
+      document.getElementById("corredor").src = gif;
+      cine.classList.add("rodando");
+      setTimeout(terminar, 14600);
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) terminar();
+    else {
+      const carga = new Image();
+      carga.onload = carga.onerror = rodar;
+      carga.src = gif;
+      setTimeout(rodar, 4000); // con internet lento no se espera más
+    }
   </script>
 </body>
 </html>
