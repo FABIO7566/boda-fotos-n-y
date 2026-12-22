@@ -6,16 +6,16 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Neidy &amp; Yaly · Fotos de nuestra boda</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <div id="cine">
     <div class="foto"></div>
     <div id="hojas" aria-hidden="true"></div>
     <div class="sesion" aria-hidden="true">
-      <figure class="polaroid p1"><img src="foto1.webp?v=6" alt=""><figcaption>Neidy &amp; Yaly</figcaption></figure>
-      <figure class="polaroid p2"><img class="cerca" src="foto1.webp?v=6" alt=""><figcaption>¡Que vivan los novios!</figcaption></figure>
-      <figure class="polaroid p3"><img class="ramillete" src="flores/ramo-cascada.webp?v=8" alt=""><figcaption>26 · 12 · 2026</figcaption></figure>
+      <figure class="polaroid p1"><img src="foto1.webp?v=20" alt=""><figcaption>Neidy &amp; Yaly</figcaption></figure>
+      <figure class="polaroid p2"><img class="cerca" src="foto1.webp?v=20" alt=""><figcaption>¡Que vivan los novios!</figcaption></figure>
+      <figure class="polaroid p3"><img class="ramillete" src="flores/ramo-cascada.webp?v=20" alt=""><figcaption>26 · 12 · 2026</figcaption></figure>
       <p class="sonrian">¡Sonrían!</p>
       <img id="corredor" alt="">
       <i class="flash"></i>
@@ -31,7 +31,7 @@
 
   <main inert>
     <section id="bienvenida">
-      <div class="retrato"><img src="foto1.webp?v=6" alt="Neidy y Yaly"><img class="flor a" src="flores/rosas-helechos.webp?v=6" alt=""><img class="flor b" src="flores/rosas-blancas.webp?v=6" alt=""></div>
+      <div class="retrato"><img src="foto1.webp?v=20" alt="Neidy y Yaly"><img class="flor a" src="flores/rosas-helechos.webp?v=20" alt=""><img class="flor b" src="flores/rosas-blancas.webp?v=20" alt=""></div>
       <p class="lema">Bienvenidos a nuestra boda</p>
       <h1 id="novios"></h1>
       <p id="fecha"></p>
@@ -40,12 +40,17 @@
     </section>
 
     <section id="subida" hidden>
-      <img class="adorno" src="camarita.gif?v=15" alt="">
+      <div class="escenario" aria-hidden="true">
+        <div class="arco"><img src="camarita.webp?v=20" alt=""></div>
+        <figure class="mini"><img src="foto1.webp?v=20" alt=""><figcaption>26 · 12 · 26</figcaption></figure>
+        <img class="flor f1" src="flores/rosas-helechos.webp?v=20" alt="">
+        <img class="flor f2" src="flores/rosas-blancas.webp?v=20" alt="">
+      </div>
       <h2>Sus fotos, nuestro recuerdo</h2>
-      <ol>
-        <li>Toma una foto o elige varias de tu galería.</li>
-        <li>Deja esta pantalla abierta hasta ver el “gracias”.</li>
-        <li>Solo los novios podrán verlas.</li>
+      <ol class="pasos">
+        <li>Toma o elige tus fotos</li>
+        <li>Espera hasta ver el “gracias”</li>
+        <li>Solo los novios las verán</li>
       </ol>
       <label class="boton">
         Tomar una foto
@@ -76,9 +81,9 @@
     </div>
   </div>
 
-  <script src="config.js?v=15"></script>
+  <script src="config.js?v=20"></script>
   <script>CONFIG.novios = "Neidy & Yaly"; CONFIG.fecha = "Sábado, 26 de diciembre de 2026";</script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=20"></script>
   <script>
     document.addEventListener("touchstart", () => {}, { passive: true });
     // Nombres en tres líneas, como en la invitación, y sello con iniciales
@@ -94,7 +99,7 @@
     }
 
     const cine = document.getElementById("cine");
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 18; i++) {
       const p = document.createElement("b");
       p.style.cssText = `left:${Math.random() * 100}%;animation-delay:-${Math.random() * 12}s;animation-duration:${8 + Math.random() * 8}s`;
       document.getElementById("hojas").append(p);
@@ -112,7 +117,7 @@
     }
     cine.onclick = terminar; // tocar la pantalla avanza
     // La intro arranca cuando el fotógrafo ya cargó, para que los flashes coincidan
-    const gif = "fotografo.gif?v=15";
+    const gif = "fotografo.webp?v=20";
     let rodando = false;
     function rodar() {
       if (rodando) return;

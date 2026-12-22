@@ -6,10 +6,10 @@ const codigo = new URLSearchParams(location.search).get("c") || "";
 let pendientes = [];
 let subiendo = false;
 
-const GLOBO = "globo.gif?v=15", FIESTA = "fiesta.gif?v=15";
+const GLOBO = "globo.webp?v=20", FIESTA = "fiesta.webp?v=20";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Se descargan antes, para que aparezcan al instante
-[GLOBO, FIESTA].forEach(src => new Image().src = src);
+addEventListener("load", () => [GLOBO, FIESTA].forEach(src => new Image().src = src));
 
 // Corazones que flotan o caen; son solo adorno
 function corazones(donde, cuantos) {
@@ -58,6 +58,7 @@ const alElegir = e => {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
   }));
   e.target.value = "";
+  nuevas.forEach(guardar); // quedan en el teléfono hasta que lleguen
   subir(pendientes.concat(nuevas));
 };
 entradas.forEach(i => i.onchange = alElegir);
@@ -141,6 +142,11 @@ async function subir(lista) {
 
   // De una en una: más estable con datos móviles
   for (const [i, foto] of lista.entries()) {
+    if (!navigator.onLine) {
+      motivo = "No hay señal.";
+      pendientes.push(foto);
+      continue;
+    }
     $("estado").textContent = `Enviando foto ${i + 1} de ${lista.length}…`;
     $("detalle").textContent = "No cierres esta pantalla.";
     const inicio = Date.now(), tam = foto.file.size;
@@ -155,10 +161,12 @@ async function subir(lista) {
     try {
       await enviar(foto);
       bien++;
+      borrar(foto.id);
       velocidad = tam / Math.max((Date.now() - inicio) / 1000, 0.5);
     } catch (err) {
       motivo = err.message;
       if (err.reintentable !== false) pendientes.push(foto);
+      else if (!motivo.includes("QR")) borrar(foto.id);
     } finally {
       clearInterval(reloj);
     }
@@ -179,8 +187,43 @@ async function subir(lista) {
     : `Se enviaron ${bien} de ${lista.length}`;
   $("detalle").textContent = todo
     ? `${bien === 1 ? "Se envió" : "Se enviaron"} ${fotos(bien)} a los novios.`
-    : motivo;
+    : pendientes.length ? `${motivo} Tus fotos quedan en esta página y se reintentará cuando haya señal.` : motivo;
   $("reintentar").hidden = !pendientes.length;
   $("cerrar").hidden = false;
   $("cerrar").textContent = todo ? "Subir más fotos" : "Cerrar";
 }
+
+// Fotos pendientes guardadas en el teléfono: no se pierden si se cierra la página
+const base = new Promise(ok => {
+  try {
+    const r = indexedDB.open("boda", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("fotos", { keyPath: "id" });
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ok(null);
+  } catch { ok(null); }
+});
+async function almacen(modo, accion) {
+  const db = await base;
+  if (!db) return;
+  return new Promise(ok => {
+    try {
+      const t = db.transaction("fotos", modo), r = accion(t.objectStore("fotos"));
+      t.oncomplete = () => ok(r.result);
+      t.onerror = t.onabort = () => ok();
+    } catch { ok(); }
+  });
+}
+function guardar(foto) { return almacen("readwrite", s => s.put(foto)); }
+function borrar(id) { return almacen("readwrite", s => s.delete(id)); }
+
+function reintentarSolo() {
+  if (pendientes.length && navigator.onLine && document.visibilityState === "visible") subir(pendientes);
+}
+addEventListener("online", reintentarSolo);
+setInterval(reintentarSolo, 30000);
+almacen("readonly", s => s.getAll()).then(lista => {
+  if (lista && lista.length && !subiendo) subir(lista);
+});
+
+// Guarda la web en el teléfono para que abra con mala señal
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
