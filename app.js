@@ -6,7 +6,7 @@ const codigo = new URLSearchParams(location.search).get("c") || "";
 let pendientes = [];
 let subiendo = false;
 
-const GLOBO = "globo.webp?v=23", FIESTA = "fiesta.webp?v=23";
+const GLOBO = "globo.webp?v=31", FIESTA = "fiesta.webp?v=31";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Se descargan antes, para que aparezcan al instante
 addEventListener("load", () => [GLOBO, FIESTA].forEach(src => new Image().src = src));
@@ -20,6 +20,12 @@ function corazones(donde, cuantos) {
     c.textContent = ["💚", "🤍", "💛", "💖"][i % 4];
     c.style.cssText = `left:${Math.random() * 94}%;font-size:${14 + Math.random() * 18}px;animation-delay:${Math.random() * 2}s;animation-duration:${2.5 + Math.random() * 2}s`;
     c.setAttribute("aria-hidden", "true");
+    // Altura, momento y dirección distintos para que no suban en fila
+    c.style.setProperty("--alto", `${Math.random() * 80}%`);
+    c.style.setProperty("--retraso", `${Math.random() * .7}s`);
+    c.style.setProperty("--dura", `${1 + Math.random() * .8}s`);
+    c.style.setProperty("--lado", `${Math.random() * 80 - 40}px`);
+    c.style.setProperty("--giro", `${Math.random() * 60 - 30}deg`);
     donde.append(c);
   }
 }
@@ -46,7 +52,7 @@ $("entrar").onclick = () => {
     capa.classList.add("fuera");
     setTimeout(() => capa.remove(), 500);
   };
-  const fin = setTimeout(cerrar, 4500);
+  const fin = setTimeout(cerrar, 5000);
   capa.onclick = cerrar; // tocar para saltar
 };
 

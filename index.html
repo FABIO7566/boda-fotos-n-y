@@ -6,16 +6,16 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Neidy &amp; Yaly · Fotos de nuestra boda</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
   <div id="cine">
     <div class="foto"></div>
     <div id="hojas" aria-hidden="true"></div>
     <div class="sesion" aria-hidden="true">
-      <figure class="polaroid p1"><img src="foto1.webp?v=23" alt=""><figcaption>Neidy &amp; Yaly</figcaption></figure>
-      <figure class="polaroid p2"><img class="cerca" src="foto1.webp?v=23" alt=""><figcaption>¡Que vivan los novios!</figcaption></figure>
-      <figure class="polaroid p3"><img class="ramillete" src="flores/ramo-cascada.webp?v=23" alt=""><figcaption>26 · 12 · 2026</figcaption></figure>
+      <figure class="polaroid p1"><img src="foto1.webp?v=31" alt=""><figcaption>Neidy &amp; Yaly</figcaption></figure>
+      <figure class="polaroid p2"><img class="cerca" src="foto1.webp?v=31" alt=""><figcaption>¡Que vivan los novios!</figcaption></figure>
+      <figure class="polaroid p3"><img class="ramillete" src="flores/ramo-cascada.webp?v=31" alt=""><figcaption>26 · 12 · 2026</figcaption></figure>
       <p class="sonrian">¡Sonrían!</p>
       <img id="corredor" alt="">
       <i class="flash"></i>
@@ -29,9 +29,11 @@
     <div class="final"><p class="n">Neidy<br>&amp;<br>Yaly</p><p>26 · 12 · 2026</p></div>
   </div>
 
+  <div id="brillos" aria-hidden="true"></div>
+
   <main inert>
     <section id="bienvenida">
-      <div class="retrato"><img src="foto1.webp?v=23" alt="Neidy y Yaly"><img class="flor a" src="flores/rosas-helechos.webp?v=23" alt=""><img class="flor b" src="flores/rosas-blancas.webp?v=23" alt=""></div>
+      <div class="retrato"><img src="foto1.webp?v=31" alt="Neidy y Yaly"><img class="flor a" src="flores/rosas-helechos.webp?v=31" alt=""><img class="flor b" src="flores/rosas-blancas.webp?v=31" alt=""></div>
       <p class="lema">Bienvenidos a nuestra boda</p>
       <h1 id="novios"></h1>
       <p id="fecha"></p>
@@ -41,10 +43,10 @@
 
     <section id="subida" hidden>
       <div class="escenario" aria-hidden="true">
-        <div class="arco"><img src="camarita.webp?v=23" alt=""></div>
-        <figure class="mini"><img src="foto1.webp?v=23" alt=""><figcaption>26 · 12 · 26</figcaption></figure>
-        <img class="flor f1" src="flores/rosas-helechos.webp?v=23" alt="">
-        <img class="flor f2" src="flores/rosas-blancas.webp?v=23" alt="">
+        <div class="arco"><img src="camarita.webp?v=31" alt=""></div>
+        <figure class="mini"><img src="foto1.webp?v=31" alt=""><figcaption>26 · 12 · 26</figcaption></figure>
+        <img class="flor f1" src="flores/rosas-helechos.webp?v=31" alt="">
+        <img class="flor f2" src="flores/rosas-blancas.webp?v=31" alt="">
       </div>
       <h2>Sus fotos, nuestro recuerdo</h2>
       <ol class="pasos">
@@ -87,9 +89,9 @@
     </div>
   </div>
 
-  <script src="config.js?v=23"></script>
+  <script src="config.js?v=31"></script>
   <script>CONFIG.novios = "Neidy & Yaly"; CONFIG.fecha = "Sábado, 26 de diciembre de 2026";</script>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=31"></script>
   <script>
     document.addEventListener("touchstart", () => {}, { passive: true });
     // Nombres en tres líneas, como en la invitación, y sello con iniciales
@@ -110,6 +112,12 @@
       p.style.cssText = `left:${Math.random() * 100}%;animation-delay:-${Math.random() * 12}s;animation-duration:${8 + Math.random() * 8}s`;
       document.getElementById("hojas").append(p);
     }
+    // Los mismos puntos dorados, para las pantallas después de la intro
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement("b");
+      p.style.cssText = `left:${Math.random() * 100}%;animation-delay:-${Math.random() * 14}s;animation-duration:${10 + Math.random() * 8}s`;
+      document.getElementById("brillos").append(p);
+    }
     let terminado = false;
     function terminar() {
       if (terminado) return;
@@ -123,7 +131,7 @@
     }
     cine.onclick = terminar; // tocar la pantalla avanza
     // La intro arranca cuando el fotógrafo ya cargó, para que los flashes coincidan
-    const gif = "fotografo.webp?v=23";
+    const gif = "fotografo.webp?v=31";
     let rodando = false;
     function rodar() {
       if (rodando) return;
