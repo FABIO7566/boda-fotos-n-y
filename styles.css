@@ -42,10 +42,10 @@ progress { width: 100%; margin-top: 24px; accent-color: var(--oro); }
 /* Intro cinematográfico */
 #cine { position: fixed; inset: 0; z-index: 10; overflow: hidden; display: grid; place-items: center; padding: 10vh 24px;
   background: radial-gradient(circle, #1b4030, var(--noche) 70%, #000);
-  border-block: 7vh solid #000; transition: opacity 1.5s; }
+  transition: opacity 1.5s; }
 #cine.fuera { opacity: 0; pointer-events: none; }
 /* Foto opcional de los novios: sube foto.jpg junto a index.html */
-.foto { position: absolute; inset: 0; background: url("foto1.webp?v=21") center / cover; opacity: .35; animation: zoom 14s ease-out forwards; }
+.foto { position: absolute; inset: 0; background: url("foto1.webp?v=22") center / cover; opacity: .35; animation: zoom 14s ease-out forwards; }
 .escena, .final { grid-area: 1 / 1; position: relative; opacity: 0; }
 .escena { font: italic 500 2rem/1.35 "Cormorant Garamond", Georgia, serif; animation: escena 3s both; }
 .e1 { animation-delay: .5s; }
@@ -67,7 +67,7 @@ progress { width: 100%; margin-top: 24px; accent-color: var(--oro); }
 @media (prefers-reduced-motion: reduce) { #cine { display: none; } main { transition: none; } }
 
 /* Ajustes para celular */
-#cine { height: 100vh; height: 100dvh; padding: 5vh 24px; border-block-width: 4vh; }
+#cine { height: 100vh; height: 100dvh; padding: 5vh 24px; }
 .final .n { font-size: clamp(4rem, 23vw, 6.5rem); line-height: .95; margin-bottom: 24px; }
 .escena { max-width: 340px; }
 .final .n { line-height: 1.05; padding-bottom: .2em; margin-bottom: 8px; }
@@ -106,7 +106,7 @@ h1 span:nth-child(2) { line-height: .9; }
 #estado { line-height: 1.35; font-size: .98rem; }
 #estado:not(:empty) { margin-top: 8px; }
 #subida .nota { margin-top: 8px; font-size: .75rem; line-height: 1.3; }
-.saltar { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font-size: .85rem; opacity: .7; }
+.saltar { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; font-size: .85rem; opacity: .7; }
 
 /* Teléfonos bajitos */
 @media (max-height: 700px) {
