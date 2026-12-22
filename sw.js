@@ -1,6 +1,6 @@
 // Si cambias algún archivo, sube el número de versión aquí y en los ?v=
-const CACHE = "boda-v20";
-const ARCHIVOS = ['index.html', 'app.js?v=20', 'camarita.webp?v=20', 'config.js?v=20', 'fiesta.webp?v=20', 'flores/ramo-cascada.webp?v=20', 'flores/rosas-blancas.webp?v=20', 'flores/rosas-helechos.webp?v=20', 'foto1.webp?v=20', 'fotografo.webp?v=20', 'globo.webp?v=20', 'styles.css?v=20'];
+const CACHE = "boda-v21";
+const ARCHIVOS = ['index.html', 'app.js?v=21', 'camarita.webp?v=21', 'config.js?v=21', 'fiesta.webp?v=21', 'flores/ramo-cascada.webp?v=21', 'flores/rosas-blancas.webp?v=21', 'flores/rosas-helechos.webp?v=21', 'foto1.webp?v=21', 'fotografo.webp?v=21', 'globo.webp?v=21', 'styles.css?v=21'];
 self.addEventListener("install", e => {
   self.skipWaiting();
   // Uno por uno: si la señal falla en uno, los demás igual se guardan

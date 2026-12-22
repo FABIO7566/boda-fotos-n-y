@@ -45,7 +45,7 @@ progress { width: 100%; margin-top: 24px; accent-color: var(--oro); }
   border-block: 7vh solid #000; transition: opacity 1.5s; }
 #cine.fuera { opacity: 0; pointer-events: none; }
 /* Foto opcional de los novios: sube foto.jpg junto a index.html */
-.foto { position: absolute; inset: 0; background: url("foto1.webp?v=20") center / cover; opacity: .35; animation: zoom 14s ease-out forwards; }
+.foto { position: absolute; inset: 0; background: url("foto1.webp?v=21") center / cover; opacity: .35; animation: zoom 14s ease-out forwards; }
 .escena, .final { grid-area: 1 / 1; position: relative; opacity: 0; }
 .escena { font: italic 500 2rem/1.35 "Cormorant Garamond", Georgia, serif; animation: escena 3s both; }
 .e1 { animation-delay: .5s; }
@@ -214,3 +214,15 @@ section { overflow-x: hidden; }
 #subida .pasos li { counter-increment: paso; padding: 0 8px; border: 0; border-radius: 0; background: none; font-size: .82rem; font-weight: 300; line-height: 1.3; }
 #subida .pasos li + li { border-left: 1px solid #c9a04a66; }
 .pasos li::before { content: counter(paso); display: block; color: var(--oro); font: italic 500 1.7rem/1.1 "Cormorant Garamond", Georgia, serif; }
+
+/* Selector de calidad */
+.calidad { display: flex; align-self: center; margin: 1.4vh 0 0; padding: 3px; border: 1px solid #c9a04a80; border-radius: 40px; }
+.calidad legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.calidad label { position: relative; cursor: pointer; }
+.calidad input { position: absolute; opacity: 0; }
+.calidad span { display: block; min-width: 92px; padding: 5px 16px; border-radius: 30px; font-size: .9rem; font-weight: 400; transition: background .3s, color .3s; }
+.calidad input:checked + span { background: var(--crema); color: var(--verde); }
+.calidad input:focus-visible + span { outline: 2px solid var(--oro); }
+#aviso-calidad { margin: 4px 24px 0; font-size: .78rem; opacity: .85; }
+#subida .calidad ~ .boton:first-of-type { margin-top: 8px; }
+#aviso-calidad + .boton { margin-top: 8px; }

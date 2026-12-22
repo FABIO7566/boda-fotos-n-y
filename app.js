@@ -6,7 +6,7 @@ const codigo = new URLSearchParams(location.search).get("c") || "";
 let pendientes = [];
 let subiendo = false;
 
-const GLOBO = "globo.webp?v=20", FIESTA = "fiesta.webp?v=20";
+const GLOBO = "globo.webp?v=21", FIESTA = "fiesta.webp?v=21";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Se descargan antes, para que aparezcan al instante
 addEventListener("load", () => [GLOBO, FIESTA].forEach(src => new Image().src = src));
@@ -54,6 +54,7 @@ const entradas = [$("camara"), $("archivos")];
 const alElegir = e => {
   const nuevas = [...e.target.files].map(file => ({
     file,
+    normal: document.querySelector("[name=calidad]:checked").value === "normal",
     // ID fijo por foto: si se reintenta, el servidor no la duplica
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
   }));
@@ -149,20 +150,21 @@ async function subir(lista) {
     }
     $("estado").textContent = `Enviando foto ${i + 1} de ${lista.length}…`;
     $("detalle").textContent = "No cierres esta pantalla.";
+    const archivo = foto.normal ? await aligerar(foto.file) : foto.file;
     const inicio = Date.now(), tam = foto.file.size;
     // Apps Script no informa el avance de cada foto: se calcula por tiempo
     // y no pasa del 95% de esa foto hasta que el servidor la confirma
     const reloj = setInterval(() => {
-      const espera = Math.max(tam / velocidad, 1);
+      const espera = Math.max(archivo.size / velocidad, 1);
       const parte = 0.95 * (1 - Math.exp(-(Date.now() - inicio) / 1000 / espera));
       porciento = Math.max(porciento, Math.floor((hecho + tam * parte) / total * 100));
       pintar(porciento);
     }, 200);
     try {
-      await enviar(foto);
+      await enviar({ file: archivo, id: foto.id });
       bien++;
       borrar(foto.id);
-      velocidad = tam / Math.max((Date.now() - inicio) / 1000, 0.5);
+      velocidad = archivo.size / Math.max((Date.now() - inicio) / 1000, 0.5);
     } catch (err) {
       motivo = err.message;
       if (err.reintentable !== false) pendientes.push(foto);
@@ -227,3 +229,33 @@ almacen("readonly", s => s.getAll()).then(lista => {
 
 // Guarda la web en el teléfono para que abra con mala señal
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// Calidad "Normal": lado mayor de 1920 px en JPG. Si el teléfono no puede, va la original
+async function aligerar(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const escala = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight));
+    const lienzo = document.createElement("canvas");
+    lienzo.width = Math.round(img.naturalWidth * escala);
+    lienzo.height = Math.round(img.naturalHeight * escala);
+    lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+    const blob = await new Promise(ok => lienzo.toBlob(ok, "image/jpeg", 0.8));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], (file.name || "foto").replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+document.querySelectorAll("[name=calidad]").forEach(r => r.onchange = () => {
+  const aviso = $("aviso-calidad");
+  aviso.textContent = r.value === "hd"
+    ? "Mejor calidad, pero tarda más y gasta más datos."
+    : "Sube más rápido. Ideal si hay poca señal.";
+  if (!sinMovimiento) aviso.animate([{ opacity: 0 }, { opacity: 1 }], 350);
+});
