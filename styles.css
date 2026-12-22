@@ -45,7 +45,7 @@ progress { width: 100%; margin-top: 24px; accent-color: var(--oro); }
   transition: opacity 1.5s; }
 #cine.fuera { opacity: 0; pointer-events: none; }
 /* Foto opcional de los novios: sube foto.jpg junto a index.html */
-.foto { position: absolute; inset: 0; background: url("foto1.webp?v=22") center / cover; opacity: .35; animation: zoom 14s ease-out forwards; }
+.foto { position: absolute; inset: 0; background: url("foto1.webp?v=23") center / cover; opacity: .35; animation: zoom 14s ease-out forwards; }
 .escena, .final { grid-area: 1 / 1; position: relative; opacity: 0; }
 .escena { font: italic 500 2rem/1.35 "Cormorant Garamond", Georgia, serif; animation: escena 3s both; }
 .e1 { animation-delay: .5s; }
@@ -209,6 +209,8 @@ section { overflow-x: hidden; }
 
 /* Destello original, blanco: la animación llena el arco y sus bordes quedan fuera de la vista */
 .arco img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+/* Más pequeño, para que se vea el marco; los bordes del destello se difuminan */
+.arco img { transform: scale(.7); transform-origin: 50% 80%; -webkit-mask: radial-gradient(closest-side, #000 75%, transparent); mask: radial-gradient(closest-side, #000 75%, transparent); }
 /* Pasos sin iconos, con números finos como en una invitación */
 #subida ol.pasos { gap: 0; counter-reset: paso; border-block: 1px solid #c9a04a66; padding-block: 8px; }
 #subida .pasos li { counter-increment: paso; padding: 0 8px; border: 0; border-radius: 0; background: none; font-size: .82rem; font-weight: 300; line-height: 1.3; }
