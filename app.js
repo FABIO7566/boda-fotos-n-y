@@ -6,7 +6,7 @@ const codigo = new URLSearchParams(location.search).get("c") || "";
 let pendientes = [];
 let subiendo = false;
 
-const FIESTA = "fiesta.webp?v=34";
+const FIESTA = "fiesta.webp?v=35";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Se descargan antes, para que aparezcan al instante
 addEventListener("load", () => [FIESTA].forEach(src => new Image().src = src));
@@ -41,57 +41,11 @@ $("entrar").onclick = () => {
   $("bienvenida").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = cambiar;
 };
 
-const entradas = [$("camara"), $("archivos")];
+const entradas = [$("archivos")];
 const calidadNormal = () => document.querySelector("[name=calidad]:checked").value === "normal";
 // ID fijo por foto: si se reintenta, el servidor no la duplica
 const nueva = file => ({ file, normal: calidadNormal(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) });
 
-// Bandeja: las fotos de la cámara se juntan aquí y se envían todas al final
-const MAXIMO = 20;
-let bandeja = [];
-function pintarBandeja() {
-  const n = bandeja.length, lista = $("miniaturas");
-  lista.querySelectorAll("img").forEach(i => URL.revokeObjectURL(i.src));
-  lista.textContent = "";
-  bandeja.forEach((foto, i) => {
-    const li = document.createElement("li"), img = document.createElement("img"), quitar = document.createElement("button");
-    img.src = URL.createObjectURL(foto.file);
-    img.alt = `Foto ${i + 1}`;
-    quitar.type = "button";
-    quitar.textContent = "✕";
-    quitar.setAttribute("aria-label", `Quitar foto ${i + 1}`);
-    quitar.onclick = () => {
-      bandeja = bandeja.filter(f => f !== foto);
-      borrar(foto.id);
-      pintarBandeja();
-    };
-    li.append(img, quitar);
-    lista.append(li);
-  });
-  $("bandeja").hidden = !n;
-  $("subida").classList.toggle("con-fotos", n > 0);
-  $("faltan").textContent = n >= MAXIMO ? `Ya tienes ${n} fotos. Envíalas para tomar más.` : `Todavía no se han enviado.`;
-  $("enviar-bandeja").textContent = n === 1 ? "Enviar mi foto (1)" : `Enviar mis fotos (${n})`;
-  $("texto-camara").textContent = n ? "Tomar otra foto" : "Tomar una foto";
-  $("camara").disabled = subiendo || n >= MAXIMO;
-}
-$("camara").onchange = e => {
-  [...e.target.files].forEach(file => {
-    const foto = { ...nueva(file), borrador: true };
-    bandeja.push(foto);
-    guardar(foto); // no se pierde si el teléfono recarga la página
-  });
-  e.target.value = "";
-  pintarBandeja();
-};
-$("enviar-bandeja").onclick = () => {
-  if (subiendo) return;
-  const listas = bandeja.map(f => ({ file: f.file, id: f.id, normal: calidadNormal() }));
-  bandeja = [];
-  pintarBandeja();
-  listas.forEach(guardar); // dejan de ser borrador
-  subir(pendientes.concat(listas));
-};
 $("archivos").onchange = e => {
   const nuevas = [...e.target.files].map(nueva);
   e.target.value = "";
@@ -235,7 +189,6 @@ async function subir(lista) {
   document.removeEventListener("visibilitychange", mantener);
   despierta?.release().catch(() => {});
   entradas.forEach(i => { i.disabled = false; });
-  $("camara").disabled = bandeja.length >= MAXIMO;
   const todo = bien === lista.length;
   if (todo) {
     $("festejo").src = FIESTA;
@@ -283,11 +236,7 @@ function reintentarSolo() {
 addEventListener("online", reintentarSolo);
 setInterval(reintentarSolo, 30000);
 almacen("readonly", s => s.getAll()).then(lista => {
-  if (!lista) return;
-  bandeja = lista.filter(f => f.borrador).concat(bandeja);
-  if (bandeja.length) pintarBandeja();
-  const porEnviar = lista.filter(f => !f.borrador);
-  if (porEnviar.length && !subiendo) subir(porEnviar);
+  if (lista && lista.length && !subiendo) subir(lista);
 });
 
 // Guarda la web en el teléfono para que abra con mala señal
