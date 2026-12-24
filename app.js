@@ -6,7 +6,7 @@ const codigo = new URLSearchParams(location.search).get("c") || "";
 let pendientes = [];
 let subiendo = false;
 
-const FIESTA = "fiesta.webp?v=35";
+const FIESTA = "fiesta.webp?v=37";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Se descargan antes, para que aparezcan al instante
 addEventListener("load", () => [FIESTA].forEach(src => new Image().src = src));
