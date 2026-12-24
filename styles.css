@@ -236,3 +236,14 @@ section { overflow-x: hidden; }
 #brillos { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
 #brillos b { position: absolute; top: 100%; width: 4px; height: 4px; border-radius: 50%; background: #f3d98f; box-shadow: 0 0 9px 2px var(--oro); opacity: .7; animation: subir linear infinite; }
 @media (prefers-reduced-motion: reduce) { #brillos { display: none; } }
+
+/* Bandeja de fotos de la cámara */
+#bandeja { margin-top: 10px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 100%; }
+#bandeja[hidden] { display: none; }
+#faltan { margin: 0; font-size: .85rem; color: var(--oro); }
+#miniaturas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0 0; padding: 6px 16px; list-style: none; max-height: 30vh; overflow-y: auto; }
+#miniaturas li { position: relative; }
+#miniaturas img { width: 68px; height: 68px; object-fit: cover; border-radius: 10px; display: block; }
+#miniaturas button { position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--crema); color: var(--verde); cursor: pointer; }
+#subida.con-fotos > .escenario, #subida.con-fotos .pasos { display: none; }
+#bandeja .boton { width: calc(100% - 48px); margin-inline: auto; }

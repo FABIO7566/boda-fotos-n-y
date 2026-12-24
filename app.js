@@ -6,10 +6,10 @@ const codigo = new URLSearchParams(location.search).get("c") || "";
 let pendientes = [];
 let subiendo = false;
 
-const GLOBO = "globo.webp?v=31", FIESTA = "fiesta.webp?v=31";
+const FIESTA = "fiesta.webp?v=34";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Se descargan antes, para que aparezcan al instante
-addEventListener("load", () => [GLOBO, FIESTA].forEach(src => new Image().src = src));
+addEventListener("load", () => [FIESTA].forEach(src => new Image().src = src));
 
 // Corazones que flotan o caen; son solo adorno
 function corazones(donde, cuantos) {
@@ -30,45 +30,74 @@ function corazones(donde, cuantos) {
   }
 }
 
-// Al entrar: el globo se infla hasta formar un corazón y aparece la pantalla de subir
+// Al entrar: la portada se desvanece y aparece la pantalla de subir
 $("entrar").onclick = () => {
-  const cambiarPantalla = () => {
+  const cambiar = () => {
     $("bienvenida").hidden = true;
     $("subida").hidden = false;
   };
-  if (sinMovimiento) return cambiarPantalla();
-  const capa = $("globo"), texto = capa.querySelector("p");
-  capa.querySelector("img").src = GLOBO;
-  texto.textContent = "Preparando algo con amor…";
-  capa.hidden = false;
-  setTimeout(cambiarPantalla, 500); // cambia cuando el globo ya cubrió la portada
-  const aviso = setTimeout(() => {
-    texto.textContent = "¡A tomar fotos!";
-    corazones(capa, 24);
-  }, 3400);
-  const cerrar = () => {
-    clearTimeout(aviso);
-    clearTimeout(fin);
-    capa.classList.add("fuera");
-    setTimeout(() => capa.remove(), 500);
-  };
-  const fin = setTimeout(cerrar, 5000);
-  capa.onclick = cerrar; // tocar para saltar
+  if (sinMovimiento || !$("bienvenida").animate) return cambiar();
+  $("entrar").disabled = true;
+  $("bienvenida").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = cambiar;
 };
 
 const entradas = [$("camara"), $("archivos")];
-const alElegir = e => {
-  const nuevas = [...e.target.files].map(file => ({
-    file,
-    normal: document.querySelector("[name=calidad]:checked").value === "normal",
-    // ID fijo por foto: si se reintenta, el servidor no la duplica
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
-  }));
+const calidadNormal = () => document.querySelector("[name=calidad]:checked").value === "normal";
+// ID fijo por foto: si se reintenta, el servidor no la duplica
+const nueva = file => ({ file, normal: calidadNormal(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) });
+
+// Bandeja: las fotos de la cámara se juntan aquí y se envían todas al final
+const MAXIMO = 20;
+let bandeja = [];
+function pintarBandeja() {
+  const n = bandeja.length, lista = $("miniaturas");
+  lista.querySelectorAll("img").forEach(i => URL.revokeObjectURL(i.src));
+  lista.textContent = "";
+  bandeja.forEach((foto, i) => {
+    const li = document.createElement("li"), img = document.createElement("img"), quitar = document.createElement("button");
+    img.src = URL.createObjectURL(foto.file);
+    img.alt = `Foto ${i + 1}`;
+    quitar.type = "button";
+    quitar.textContent = "✕";
+    quitar.setAttribute("aria-label", `Quitar foto ${i + 1}`);
+    quitar.onclick = () => {
+      bandeja = bandeja.filter(f => f !== foto);
+      borrar(foto.id);
+      pintarBandeja();
+    };
+    li.append(img, quitar);
+    lista.append(li);
+  });
+  $("bandeja").hidden = !n;
+  $("subida").classList.toggle("con-fotos", n > 0);
+  $("faltan").textContent = n >= MAXIMO ? `Ya tienes ${n} fotos. Envíalas para tomar más.` : `Todavía no se han enviado.`;
+  $("enviar-bandeja").textContent = n === 1 ? "Enviar mi foto (1)" : `Enviar mis fotos (${n})`;
+  $("texto-camara").textContent = n ? "Tomar otra foto" : "Tomar una foto";
+  $("camara").disabled = subiendo || n >= MAXIMO;
+}
+$("camara").onchange = e => {
+  [...e.target.files].forEach(file => {
+    const foto = { ...nueva(file), borrador: true };
+    bandeja.push(foto);
+    guardar(foto); // no se pierde si el teléfono recarga la página
+  });
+  e.target.value = "";
+  pintarBandeja();
+};
+$("enviar-bandeja").onclick = () => {
+  if (subiendo) return;
+  const listas = bandeja.map(f => ({ file: f.file, id: f.id, normal: calidadNormal() }));
+  bandeja = [];
+  pintarBandeja();
+  listas.forEach(guardar); // dejan de ser borrador
+  subir(pendientes.concat(listas));
+};
+$("archivos").onchange = e => {
+  const nuevas = [...e.target.files].map(nueva);
   e.target.value = "";
   nuevas.forEach(guardar); // quedan en el teléfono hasta que lleguen
   subir(pendientes.concat(nuevas));
 };
-entradas.forEach(i => i.onchange = alElegir);
 $("reintentar").onclick = () => subir(pendientes);
 window.addEventListener("beforeunload", e => { if (subiendo) e.preventDefault(); });
 
@@ -107,7 +136,7 @@ async function enviar({ file, id }) {
     } catch (err) {
       if (err.reintentable === false) throw err;
       if (intento === 3) throw fallo("Revisa tu conexión y reintenta.", true);
-      await new Promise(r => setTimeout(r, intento * 3000));
+      await new Promise(r => setTimeout(r, intento * 3000 + Math.random() * 4000));
     } finally {
       clearTimeout(reloj);
     }
@@ -138,6 +167,16 @@ $("cerrar").onclick = () => {
 async function subir(lista) {
   if (subiendo || !lista.length) return;
   subiendo = true;
+  // La pantalla no se apaga mientras se envía (si el teléfono lo permite)
+  let despierta = null;
+  const mantener = async () => {
+    try {
+      if (subiendo && document.visibilityState === "visible") despierta = await navigator.wakeLock.request("screen");
+      if (!subiendo) despierta?.release();
+    } catch {}
+  };
+  document.addEventListener("visibilitychange", mantener);
+  mantener();
   entradas.forEach(i => { i.disabled = true; });
   quitarFiesta();
   $("envio").hidden = false;
@@ -147,42 +186,56 @@ async function subir(lista) {
   const total = lista.reduce((s, f) => s + f.file.size, 0) || 1;
   pintar(0);
 
-  // De una en una: más estable con datos móviles
-  for (const [i, foto] of lista.entries()) {
-    if (!navigator.onLine) {
-      motivo = "No hay señal.";
-      pendientes.push(foto);
-      continue;
+  // De dos en dos: más rápido sin saturar el teléfono ni el servidor
+  const partes = new Map(); // avance estimado, en bytes, de las fotos en camino
+  const avance = () => {
+    let suma = hecho;
+    partes.forEach(f => suma += f());
+    porciento = Math.max(porciento, Math.floor(suma / total * 100));
+    pintar(porciento);
+  };
+  const reloj = setInterval(avance, 200);
+  let siguiente = 0;
+  const trabajar = async () => {
+    while (siguiente < lista.length) {
+      const i = siguiente++, foto = lista[i];
+      if (!navigator.onLine) {
+        motivo = "No hay señal.";
+        pendientes.push(foto);
+        continue;
+      }
+      $("estado").textContent = `Enviando foto ${i + 1} de ${lista.length}…`;
+      $("detalle").textContent = "No cierres esta pantalla.";
+      const tam = foto.file.size;
+      try {
+        const archivo = foto.normal ? await aligerar(foto.file) : foto.file;
+        const inicio = Date.now();
+        // Apps Script no informa el avance: se calcula por tiempo, máximo 95% por foto
+        partes.set(i, () => {
+          const espera = Math.max(archivo.size / velocidad, 1);
+          return tam * 0.95 * (1 - Math.exp(-(Date.now() - inicio) / 1000 / espera));
+        });
+        await enviar({ file: archivo, id: foto.id });
+        bien++;
+        borrar(foto.id);
+        velocidad = archivo.size / Math.max((Date.now() - inicio) / 1000, 0.5);
+      } catch (err) {
+        motivo = err.message;
+        if (err.reintentable !== false) pendientes.push(foto);
+        else if (!motivo.includes("QR")) borrar(foto.id);
+      }
+      partes.delete(i);
+      hecho += tam;
     }
-    $("estado").textContent = `Enviando foto ${i + 1} de ${lista.length}…`;
-    $("detalle").textContent = "No cierres esta pantalla.";
-    const archivo = foto.normal ? await aligerar(foto.file) : foto.file;
-    const inicio = Date.now(), tam = foto.file.size;
-    // Apps Script no informa el avance de cada foto: se calcula por tiempo
-    // y no pasa del 95% de esa foto hasta que el servidor la confirma
-    const reloj = setInterval(() => {
-      const espera = Math.max(archivo.size / velocidad, 1);
-      const parte = 0.95 * (1 - Math.exp(-(Date.now() - inicio) / 1000 / espera));
-      porciento = Math.max(porciento, Math.floor((hecho + tam * parte) / total * 100));
-      pintar(porciento);
-    }, 200);
-    try {
-      await enviar({ file: archivo, id: foto.id });
-      bien++;
-      borrar(foto.id);
-      velocidad = archivo.size / Math.max((Date.now() - inicio) / 1000, 0.5);
-    } catch (err) {
-      motivo = err.message;
-      if (err.reintentable !== false) pendientes.push(foto);
-      else if (!motivo.includes("QR")) borrar(foto.id);
-    } finally {
-      clearInterval(reloj);
-    }
-    hecho += tam;
-  }
+  };
+  await Promise.all([trabajar(), trabajar()]);
+  clearInterval(reloj);
 
   subiendo = false;
+  document.removeEventListener("visibilitychange", mantener);
+  despierta?.release().catch(() => {});
   entradas.forEach(i => { i.disabled = false; });
+  $("camara").disabled = bandeja.length >= MAXIMO;
   const todo = bien === lista.length;
   if (todo) {
     $("festejo").src = FIESTA;
@@ -230,25 +283,29 @@ function reintentarSolo() {
 addEventListener("online", reintentarSolo);
 setInterval(reintentarSolo, 30000);
 almacen("readonly", s => s.getAll()).then(lista => {
-  if (lista && lista.length && !subiendo) subir(lista);
+  if (!lista) return;
+  bandeja = lista.filter(f => f.borrador).concat(bandeja);
+  if (bandeja.length) pintarBandeja();
+  const porEnviar = lista.filter(f => !f.borrador);
+  if (porEnviar.length && !subiendo) subir(porEnviar);
 });
 
 // Guarda la web en el teléfono para que abra con mala señal
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-// Calidad "Normal": lado mayor de 1920 px en JPG. Si el teléfono no puede, va la original
+// Calidad "Normal": lado mayor de 1600 px en JPG. Si el teléfono no puede, va la original
 async function aligerar(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const escala = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight));
+    const escala = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
     const lienzo = document.createElement("canvas");
     lienzo.width = Math.round(img.naturalWidth * escala);
     lienzo.height = Math.round(img.naturalHeight * escala);
     lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
-    const blob = await new Promise(ok => lienzo.toBlob(ok, "image/jpeg", 0.8));
+    const blob = await new Promise(ok => lienzo.toBlob(ok, "image/jpeg", 0.75));
     if (!blob || blob.size >= file.size) return file;
     return new File([blob], (file.name || "foto").replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
   } catch {
